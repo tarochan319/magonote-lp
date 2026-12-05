@@ -23,7 +23,7 @@ var SHEET_NAME = '回答';
 var COLUMNS = [
   '送信日時', '区分',
   // 依頼側
-  '親の居住地', '頼みたい作業', 'そのほかの作業', '料金の希望', 'チップ妥当額',
+  '親の居住地', '頼みたい作業', 'そのほかの作業', '料金の希望', 'チップ妥当額', 'ためらう理由',
   // 働き手側
   '居住市町村', '稼働頻度', '無償案件の受諾',
   // 共通
@@ -46,7 +46,7 @@ function doPost(e) {
     // --- スパム判定（NF-LP-07）---------------------------------
     // honeypot に値が入っている＝自動入力。成功を装って捨てる
     if (m.hp) { return json({ ok: true, skipped: 'hp' }); }
-    // 人間が6問を4秒未満で終えることはない
+    // 人間が全問を4秒未満で終えることはない
     if (Number(m.elapsed) < 4) { return json({ ok: true, skipped: 'fast' }); }
 
     // --- 必須項目の検証（NF-LP-10）------------------------------
@@ -68,6 +68,7 @@ function doPost(e) {
       clean(a.r_tasks_other, 100),
       clean(a.r_pay, 40),
       clean(a.r_tip, 40),
+      clean(a.r_hesitate, 60),
       clean(a.w_area, 40),
       clean(a.w_freq, 40),
       clean(a.w_free, 40),
@@ -169,6 +170,7 @@ function buildSummary() {
 
   out = out.concat(tally(req, col['料金の希望'],   '依頼側：料金の希望（H-01）', req.length));
   out = out.concat(tally(req, col['チップ妥当額'], '依頼側：チップ妥当額',       req.length));
+  out = out.concat(tally(req, col['ためらう理由'], '依頼側：ためらう理由',       req.length));
   out = out.concat(tally(req, col['親の居住地'],   '依頼側：親の居住地',         req.length));
   out = out.concat(tally(wrk, col['無償案件の受諾'], '働き手側：無償受諾（H-01）', wrk.length));
   out = out.concat(tally(wrk, col['居住市町村'],   '働き手側：居住市町村',       wrk.length));
